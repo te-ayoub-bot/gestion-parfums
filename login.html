@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Perfume Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100 h-screen flex items-center justify-center">
+
+    <div class="bg-white p-8 rounded-lg shadow-lg w-full max-w-md">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-800">Parfumerie Deluxe</h1>
+            <p class="text-gray-500 mt-2">Backoffice Management</p>
+        </div>
+
+        <div class="flex justify-center mb-6 bg-gray-100 p-1 rounded-lg">
+            <button id="tabAdmin"
+                class="flex-1 py-2 px-4 rounded-md text-sm font-medium bg-white shadow-sm text-gray-800 transition-all">Manager</button>
+            <button id="tabClient"
+                class="flex-1 py-2 px-4 rounded-md text-sm font-medium text-gray-500 hover:text-gray-700 transition-all">Client</button>
+        </div>
+
+        <form id="loginForm" class="space-y-6">
+            <div>
+                <label for="username" class="block text-sm font-medium text-gray-700">Identifiant</label>
+                <input type="text" id="username" name="username" required
+                    class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                    placeholder="admin">
+            </div>
+
+            <div>
+                <label for="password" class="block text-sm font-medium text-gray-700">Mot de passe</label>
+                <input type="password" id="password" name="password" required
+                    class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                    placeholder="admin">
+            </div>
+
+            <div id="errorMessage" class="text-red-500 text-sm hidden text-center"></div>
+
+            <div>
+                <button type="submit"
+                    class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors">
+                    Se connecter
+                </button>
+            </div>
+        </form>
+
+        <div class="mt-6 text-center text-xs text-gray-400" id="loginHint">
+            Login: admin / admin
+        </div>
+    </div>
+
+    <!-- Core Scripts (Order Matters) -->
+    <script src="./assets/js/auth.js"></script>
+
+    <script>
+        const auth = window.App.auth;
+
+       
+        if (auth.isAuthenticated()) {
+            window.location.href = 'index.html';
+        }
+
+        const loginForm = document.getElementById('loginForm');
+        const errorMessage = document.getElementById('errorMessage');
+
+        
+        const tabAdmin = document.getElementById('tabAdmin');
+        const tabClient = document.getElementById('tabClient');
+        const loginHint = document.getElementById('loginHint');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+
+        const setActiveTab = (role) => {
+            if (role === 'admin') {
+                tabAdmin.classList.add('bg-white', 'shadow-sm', 'text-gray-800');
+                tabAdmin.classList.remove('text-gray-500');
+                tabClient.classList.remove('bg-white', 'shadow-sm', 'text-gray-800');
+                tabClient.classList.add('text-gray-500');
+
+                usernameInput.placeholder = 'admin';
+                passwordInput.placeholder = 'admin';
+                loginHint.textContent = 'Login: admin / admin';
+            } else {
+                tabClient.classList.add('bg-white', 'shadow-sm', 'text-gray-800');
+                tabClient.classList.remove('text-gray-500');
+                tabAdmin.classList.remove('bg-white', 'shadow-sm', 'text-gray-800');
+                tabAdmin.classList.add('text-gray-500');
+
+                usernameInput.placeholder = 'client';
+                passwordInput.placeholder = 'client';
+                loginHint.textContent = 'Login: client / client';
+            }
+            errorMessage.classList.add('hidden');
+        };
+
+        tabAdmin.addEventListener('click', () => setActiveTab('admin'));
+        tabClient.addEventListener('click', () => setActiveTab('client'));
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = loginForm.username.value;
+            const password = loginForm.password.value;
+
+            const result = auth.login(username, password);
+
+            if (result.success) {
+                window.location.href = 'index.html';
+            } else {
+                errorMessage.textContent = result.message;
+                errorMessage.classList.remove('hidden');
+            }
+        });
+    </script>
+</body>
+
+</html>
